@@ -423,7 +423,8 @@ class DocInserter:
     def _split_args(self, args_text: str) -> list:
         args = []
         current = []
-        depth = 0
+        delimiters = []
+        closing = {')': '(', ']': '[', '}': '{', '>': '<'}
         in_string = False
         escape = False
         for c in args_text:
@@ -440,11 +441,18 @@ class DocInserter:
                 current.append(c)
                 continue
             if not in_string:
-                if c in '(<':
-                    depth += 1
-                elif c in ')>':
-                    depth -= 1
-                elif c == ',' and depth == 0:
+                if c in '([{':
+                    delimiters.append(c)
+                elif c == '<' and (not delimiters or delimiters[-1] == '<'):
+                    # Nested expressions already protect their commas. Ignore
+                    # comparisons in lambda bodies and default arguments.
+                    delimiters.append(c)
+                elif c in closing:
+                    # In particular, the '>' in a lambda's '->' return type
+                    # must not close an enclosing parenthesis or go negative.
+                    if delimiters and delimiters[-1] == closing[c]:
+                        delimiters.pop()
+                elif c == ',' and not delimiters:
                     args.append("".join(current).strip())
                     current = []
                     continue
