@@ -5,6 +5,7 @@
 
 #include <MaterialXTest/External/Catch/catch.hpp>
 
+#include <MaterialXCore/Document.h>
 #include <MaterialXCore/Util.h>
 #include <MaterialXCore/Value.h>
 
@@ -87,6 +88,27 @@ TEST_CASE("Value strings", "[value]")
     REQUIRE(mx::parseStructValueString("{1;{2;{3;4}}}") == (std::vector<std::string>{"1","{2;{3;4}}"}));
     REQUIRE(mx::parseStructValueString("{1;2;{3};4}") == (std::vector<std::string>{"1","2","{3}","4"}));
     REQUIRE(mx::parseStructValueString("{1;2;{3};4}") == (std::vector<std::string>{"1","2","{3}","4"}));
+}
+
+TEST_CASE("Struct values with empty members", "[value]")
+{
+    REQUIRE(mx::parseStructValueString("{hello;}") == (std::vector<std::string>{"hello", ""}));
+    REQUIRE(mx::parseStructValueString("{;world}") == (std::vector<std::string>{"", "world"}));
+    REQUIRE(mx::parseStructValueString("{a;;c}") == (std::vector<std::string>{"a", "", "c"}));
+
+    mx::DocumentPtr doc = mx::createDocument();
+    mx::TypeDefPtr typeDef = doc->addTypeDef("pairtype");
+    typeDef->addMember("a")->setType("string");
+    typeDef->addMember("b")->setType("string");
+
+    mx::AggregateValuePtr value = mx::AggregateValue::createAggregateValue("pairtype");
+    value->appendValue(mx::Value::createValue(std::string("hello")));
+    value->appendValue(mx::Value::createValue(std::string("")));
+    REQUIRE(value->getValueString() == "{hello;}");
+
+    mx::ValuePtr parsed = mx::Value::createValueFromStrings(value->getValueString(), "pairtype", typeDef);
+    REQUIRE(parsed);
+    REQUIRE(parsed->getValueString() == value->getValueString());
 }
 
 TEST_CASE("Typed values", "[value]")
