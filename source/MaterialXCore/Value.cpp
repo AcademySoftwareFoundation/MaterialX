@@ -220,7 +220,8 @@ StringVec parseStructValueString(const string& value)
         }
     }
 
-    if (!part.empty())
+    // Keep a trailing empty member when a separator started another value.
+    if (!part.empty() || !split.empty())
         split.emplace_back(part);
 
     return split;
