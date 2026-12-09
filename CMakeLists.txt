@@ -658,7 +658,7 @@ endif()
 if(NOT SKBUILD)
     install(FILES LICENSE CHANGELOG.md README.md THIRD-PARTY.md DESTINATION .)
 
-    set(MATERIALX_GEN_CONFIG_PATH "${MATERIALX_INSTALL_LIB_PATH}/cmake/${CMAKE_PROJECT_NAME}")
+    set(MATERIALX_GEN_CONFIG_PATH "${MATERIALX_INSTALL_LIB_PATH}/cmake/${PROJECT_NAME}")
 
     include(CMakePackageConfigHelpers)
 
@@ -677,19 +677,19 @@ if(NOT SKBUILD)
     endif()
 
     configure_package_config_file(cmake/modules/MaterialXConfig.cmake.in
-                                  ${PROJECT_BINARY_DIR}/cmake/${CMAKE_PROJECT_NAME}Config.cmake
+                                  ${PROJECT_BINARY_DIR}/cmake/${PROJECT_NAME}Config.cmake
                                   INSTALL_DESTINATION "${MATERIALX_GEN_CONFIG_PATH}"
-                                  PATH_VARS CMAKE_INSTALL_PREFIX CMAKE_PROJECT_NAME)
-    write_basic_package_version_file(${PROJECT_BINARY_DIR}/cmake/${CMAKE_PROJECT_NAME}ConfigVersion.cmake
+                                  PATH_VARS CMAKE_INSTALL_PREFIX PROJECT_NAME)
+    write_basic_package_version_file(${PROJECT_BINARY_DIR}/cmake/${PROJECT_NAME}ConfigVersion.cmake
                                      VERSION ${MATERIALX_LIBRARY_VERSION}
                                      COMPATIBILITY AnyNewerVersion)
 
     # Install auto-generated CMake configuration files
     install(EXPORT MaterialX
             DESTINATION "${MATERIALX_GEN_CONFIG_PATH}"
-            FILE ${CMAKE_PROJECT_NAME}Targets.cmake)
-    install(FILES "${PROJECT_BINARY_DIR}/cmake/${CMAKE_PROJECT_NAME}ConfigVersion.cmake"
-            "${PROJECT_BINARY_DIR}/cmake/${CMAKE_PROJECT_NAME}Config.cmake"
+            FILE ${PROJECT_NAME}Targets.cmake)
+    install(FILES "${PROJECT_BINARY_DIR}/cmake/${PROJECT_NAME}ConfigVersion.cmake"
+            "${PROJECT_BINARY_DIR}/cmake/${PROJECT_NAME}Config.cmake"
             DESTINATION "${MATERIALX_GEN_CONFIG_PATH}")
 endif()
 
