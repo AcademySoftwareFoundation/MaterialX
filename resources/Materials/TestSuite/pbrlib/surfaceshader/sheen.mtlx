@@ -6,7 +6,6 @@
     <input name="sheen" type="float" value="0" />
     <input name="sheen_color" type="color3" value="1.0, 1.0, 1.0" />
     <input name="sheen_roughness" type="float" value="0.3" />
-    <input name="sheen_mode" type="string" value="conty_kulla" enum="conty_kulla, zeltner" uniform="true" />
     <output name="out" type="surfaceshader" />
   </nodedef>
   <nodegraph name="IMP_sheen_surface" nodedef="ND_sheen_surface">
@@ -19,7 +18,6 @@
       <input name="weight" type="float" interfacename="sheen" />
       <input name="color" type="color3" interfacename="sheen_color" />
       <input name="roughness" type="float" interfacename="sheen_roughness" />
-      <input name="mode" type="string" interfacename="sheen_mode" />
     </sheen_bsdf>
     <surface name="surface1" type="surfaceshader">
       <input name="bsdf" type="BSDF" nodename="sheen1" />
@@ -41,29 +39,5 @@
   </sheen_surface>
   <surfacematerial name="M_sheen" type="material">
     <input name="surfaceshader" type="surfaceshader" nodename="SR_sheen" />
-  </surfacematerial>
-
-  <!-- Black sheen over a white diffuse base isolates attenuation by the sheen layer. -->
-
-  <sheen_surface name="SR_conty_kulla_black_sheen_over_white" type="surfaceshader">
-    <input name="diffuse_color" type="color3" value="1.0, 1.0, 1.0" />
-    <input name="sheen" type="float" value="0.75" />
-    <input name="sheen_color" type="color3" value="0.0, 0.0, 0.0" />
-    <input name="sheen_roughness" type="float" value="0.5" />
-    <input name="sheen_mode" type="string" value="conty_kulla" />
-  </sheen_surface>
-  <surfacematerial name="M_conty_kulla_black_sheen_over_white" type="material">
-    <input name="surfaceshader" type="surfaceshader" nodename="SR_conty_kulla_black_sheen_over_white" />
-  </surfacematerial>
-
-  <sheen_surface name="SR_zeltner_black_sheen_over_white" type="surfaceshader">
-    <input name="diffuse_color" type="color3" value="1.0, 1.0, 1.0" />
-    <input name="sheen" type="float" value="0.75" />
-    <input name="sheen_color" type="color3" value="0.0, 0.0, 0.0" />
-    <input name="sheen_roughness" type="float" value="0.5" />
-    <input name="sheen_mode" type="string" value="zeltner" />
-  </sheen_surface>
-  <surfacematerial name="M_zeltner_black_sheen_over_white" type="material">
-    <input name="surfaceshader" type="surfaceshader" nodename="SR_zeltner_black_sheen_over_white" />
   </surfacematerial>
 </materialx>
