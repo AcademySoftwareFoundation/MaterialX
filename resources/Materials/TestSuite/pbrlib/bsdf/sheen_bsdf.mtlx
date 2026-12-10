@@ -27,4 +27,48 @@
     </surface>
     <output name="out" type="surfaceshader" nodename="surface2" />
   </nodegraph>
+
+  <!-- Dark sheen over a black diffuse base isolates tinted sheen reflection. -->
+
+  <nodegraph name="conty_kulla_dark_sheen_over_black">
+    <oren_nayar_diffuse_bsdf name="diffuse_base" type="BSDF">
+      <input name="color" type="color3" value="0, 0, 0" />
+      <input name="roughness" type="float" value="0" />
+    </oren_nayar_diffuse_bsdf>
+    <sheen_bsdf name="sheen" type="BSDF">
+      <input name="weight" type="float" value="0.75" />
+      <input name="color" type="color3" value="0.5, 0.1, 0.025" />
+      <input name="roughness" type="float" value="0.5" />
+      <input name="mode" type="string" value="conty_kulla" />
+    </sheen_bsdf>
+    <layer name="layered_bsdf" type="BSDF">
+      <input name="top" type="BSDF" nodename="sheen" />
+      <input name="base" type="BSDF" nodename="diffuse_base" />
+    </layer>
+    <surface name="shader" type="surfaceshader">
+      <input name="bsdf" type="BSDF" nodename="layered_bsdf" />
+    </surface>
+    <output name="out" type="surfaceshader" nodename="shader" />
+  </nodegraph>
+
+  <nodegraph name="zeltner_dark_sheen_over_black">
+    <oren_nayar_diffuse_bsdf name="diffuse_base" type="BSDF">
+      <input name="color" type="color3" value="0, 0, 0" />
+      <input name="roughness" type="float" value="0" />
+    </oren_nayar_diffuse_bsdf>
+    <sheen_bsdf name="sheen" type="BSDF">
+      <input name="weight" type="float" value="0.75" />
+      <input name="color" type="color3" value="0.5, 0.1, 0.025" />
+      <input name="roughness" type="float" value="0.5" />
+      <input name="mode" type="string" value="zeltner" />
+    </sheen_bsdf>
+    <layer name="layered_bsdf" type="BSDF">
+      <input name="top" type="BSDF" nodename="sheen" />
+      <input name="base" type="BSDF" nodename="diffuse_base" />
+    </layer>
+    <surface name="shader" type="surfaceshader">
+      <input name="bsdf" type="BSDF" nodename="layered_bsdf" />
+    </surface>
+    <output name="out" type="surfaceshader" nodename="shader" />
+  </nodegraph>
 </materialx>
