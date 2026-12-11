@@ -149,9 +149,16 @@ class DocExtractor:
 class DocInserter:
     """Inserts documentation into pybind11 binding files."""
 
-    def __init__(self, extractor: DocExtractor, pybind_dir: Path, force_replace: bool = False):
+    def __init__(self, extractor: DocExtractor, pybind_dir: Path, force_replace: bool = False,
+                 output_dir: Optional[Path] = None):
         self.extractor = extractor
         self.pybind_dir = pybind_dir
+        self.output_dir = output_dir
+        if output_dir is not None:
+            source = pybind_dir.resolve()
+            output = output_dir.resolve()
+            if source == output or source in output.parents or output in source.parents:
+                raise ValueError("Input and output directories must not overlap")
         self.force_replace = force_replace
 
         self.class_pattern = re.compile(r"py::class_<")
@@ -160,8 +167,10 @@ class DocInserter:
         self.def_pattern = re.compile(r"\.def(?:_static)?\s*\(")
         self.skip_pattern = re.compile(r"\.def_readonly_static\s*\(")
 
-    def process_all_files(self):
-        cpp_files = list(self.pybind_dir.rglob("*.cpp"))
+    def process_all_files(self, files=None):
+        cpp_files = (sorted(p for p in self.pybind_dir.rglob("*")
+                            if p.suffix in (".cpp", ".mm"))
+                     if files is None else files)
         patched = 0
         for cpp_file in cpp_files:
             if self._process_file(cpp_file):
@@ -170,13 +179,16 @@ class DocInserter:
 
     def _process_file(self, cpp_file: Path) -> bool:
         content = cpp_file.read_text(encoding="utf-8")
-        original = content
 
         content = self._insert_class_docs(content)
         content = self._insert_method_docs(content)
 
-        if content != original:
-            cpp_file.write_text(content, encoding="utf-8")
+        destination = (self.output_dir / cpp_file.relative_to(self.pybind_dir)
+                       if self.output_dir is not None else cpp_file)
+        previous = destination.read_text(encoding="utf-8") if destination.exists() else None
+        if content != previous:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(content, encoding="utf-8")
             print(f"  - {cpp_file.relative_to(self.pybind_dir.parent)}")
             return True
         else:
@@ -421,36 +433,55 @@ class DocInserter:
         return -1
 
     def _split_args(self, args_text: str) -> list:
-        args = []
-        current = []
-        depth = 0
+        """Split a binding's argument list at commas outside strings and groups.
+
+        `delimiters` is a stack of open groups. Commas inside strings,
+        parentheses, brackets, or braces are ignored. `separators` holds
+        the character offsets of the other commas.
+
+        Each stack entry stores the opener and the length of `separators`
+        when that group opened. When a matching '>' closes a '<', the
+        saved length marks where to truncate the list. This drops the
+        comma inside `Pair<int, float>` and keeps any earlier separators.
+        If the '<' never closes, as in `py::arg("x") = a < b, py::arg("y")`,
+        the comma stays in the list. After scanning, split the input at
+        the remaining offsets.
+        """
+        separators = []
+        delimiters = []
+        closing = {')': '(', ']': '[', '}': '{', '>': '<'}
         in_string = False
         escape = False
-        for c in args_text:
+        for i, c in enumerate(args_text):
             if escape:
-                current.append(c)
                 escape = False
                 continue
             if c == '\\':
-                current.append(c)
                 escape = True
                 continue
             if c == '"':
                 in_string = not in_string
-                current.append(c)
                 continue
             if not in_string:
-                if c in '(<':
-                    depth += 1
-                elif c in ')>':
-                    depth -= 1
-                elif c == ',' and depth == 0:
-                    args.append("".join(current).strip())
-                    current = []
-                    continue
-            current.append(c)
-        if current:
-            args.append("".join(current).strip())
+                if c in '([{':
+                    delimiters.append((c, len(separators)))
+                elif c == '<' and (not delimiters or delimiters[-1][0] == '<'):
+                    delimiters.append((c, len(separators)))
+                elif c in closing:
+                    if delimiters and delimiters[-1][0] == closing[c]:
+                        _, first_separator = delimiters.pop()
+                        if c == '>':
+                            del separators[first_separator:]
+                elif c == ',' and (not delimiters or delimiters[-1][0] == '<'):
+                    separators.append(i)
+
+        args = []
+        start = 0
+        for end in separators:
+            args.append(args_text[start:end].strip())
+            start = end + 1
+        if start < len(args_text):
+            args.append(args_text[start:].strip())
         return args
 
     def _extract_class_name(self, args_text: str) -> Optional[str]:
@@ -478,6 +509,8 @@ def main():
     parser = argparse.ArgumentParser(description="Extract Doxygen docs and insert into pybind11 bindings (simplified)")
     parser.add_argument("-d", "--doxygen_xml_dir", type=Path, default=Path("build/documents/doxygen_xml"), help="Path to Doxygen XML output directory")
     parser.add_argument("-p", "--pybind_dir", type=Path, default=Path("source/PyMaterialX"), help="Path to pybind11 bindings directory")
+    parser.add_argument("-o", "--output_dir", type=Path, help="Write documented copies here instead of modifying inputs")
+    parser.add_argument("--file_list", type=Path, help="Process only files listed one per line; relative paths are resolved against --pybind_dir")
     parser.add_argument("-f", "--force", action="store_true", help="Force replace existing docstrings")
     parser.add_argument("-j", "--write_json", action="store_true", help="Write extracted docs to JSON files")
 
@@ -489,6 +522,23 @@ def main():
     if not args.pybind_dir.exists():
         print(f"Error: Pybind directory not found: {args.pybind_dir}")
         return 1
+
+    files = None
+    if args.file_list is not None:
+        try:
+            source = args.pybind_dir.resolve()
+            files = []
+            for name in args.file_list.read_text(encoding="utf-8").splitlines():
+                if not name:
+                    continue
+                path = (source / name).resolve()
+                path.relative_to(source)
+                if not path.is_file() or path.suffix not in (".cpp", ".mm"):
+                    raise ValueError(f"Not a binding source file: {name}")
+                files.append(path)
+            args.pybind_dir = source
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
 
     print("Extracting documentation from Doxygen XML...")
     extractor = DocExtractor(args.doxygen_xml_dir)
@@ -502,8 +552,11 @@ def main():
         print("  - func_docs.json")
 
     print(f"\n{'Replacing' if args.force else 'Inserting'} documentation in pybind11 files...")
-    inserter = DocInserter(extractor, args.pybind_dir, args.force)
-    inserter.process_all_files()
+    try:
+        inserter = DocInserter(extractor, args.pybind_dir, args.force, args.output_dir)
+    except ValueError as error:
+        parser.error(str(error))
+    inserter.process_all_files(files)
 
     print("\nDone!")
     return 0

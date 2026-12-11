@@ -35,6 +35,13 @@ if(CMAKE_CXX_COMPILER_ID MATCHES Clang)
     endif()
 endif()
 
+# Prepare documented build-tree sources before creating each Python module.
+if(MATERIALX_BUILD_DOCS)
+    add_custom_target(PyBindDocs)
+endif()
+
+include(${CMAKE_CURRENT_SOURCE_DIR}/PyBindDocs.cmake)
+
 add_subdirectory(PyMaterialXCore)
 add_subdirectory(PyMaterialXFormat)
 if (MATERIALX_BUILD_GEN_GLSL OR MATERIALX_BUILD_GEN_OSL OR MATERIALX_BUILD_GEN_MDL OR MATERIALX_BUILD_GEN_MSL OR MATERIALX_BUILD_GEN_SLANG)
@@ -68,29 +75,13 @@ if (MATERIALX_BUILD_RENDER)
     endif()
 endif()
 
-if (MATERIALX_BUILD_DOCS)
-    # Ensure Doxygen docs are generated, then extract docs for pybind11 bindings.
-    set(PYBIND_DOCS_ARGS -d ${CMAKE_BINARY_DIR}/documents/doxygen_xml -p ${CMAKE_SOURCE_DIR}/source/PyMaterialX)
-    if(MATERIALX_PYTHON_FORCE_REPLACE_DOCS)
-        list(APPEND PYBIND_DOCS_ARGS --force)
-    endif()
-    add_custom_target(PyBindDocs
-        COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/python/Scripts/pybind_docs.py ${PYBIND_DOCS_ARGS}
-        COMMENT "Generating PyMaterialX binding docs from Doxygen XML"
-        VERBATIM
-    )
-
-    # Run MaterialXDocs before attempting to generate pybind docs
-    add_dependencies(PyBindDocs MaterialXDocs)
-
-    # Make pybind modules depend on the generated docs so the binding docs
-    # are integrated prior to building the Python extension modules.
-    foreach(_py_mod IN ITEMS PyMaterialXCore PyMaterialXFormat PyMaterialXGenShader
-                              PyMaterialXGenGlsl PyMaterialXGenMsl PyMaterialXGenMdl
-                              PyMaterialXGenOsl PyMaterialXRender PyMaterialXRenderGlsl
-                              PyMaterialXRenderOsl PyMaterialXRenderMsl)
-        if(TARGET ${_py_mod})
-            add_dependencies(${_py_mod} PyBindDocs)
+if(MATERIALX_BUILD_DOCS)
+    foreach(module IN ITEMS PyMaterialXCore PyMaterialXFormat PyMaterialXGenShader
+                            PyMaterialXGenGlsl PyMaterialXGenMsl PyMaterialXGenMdl
+                            PyMaterialXGenOsl PyMaterialXGenSlang PyMaterialXRender
+                            PyMaterialXRenderGlsl PyMaterialXRenderOsl PyMaterialXRenderMsl)
+        if(TARGET ${module})
+            add_dependencies(${module} ${module}Docs)
         endif()
     endforeach()
 endif()
