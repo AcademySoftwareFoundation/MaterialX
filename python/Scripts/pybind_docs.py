@@ -433,44 +433,55 @@ class DocInserter:
         return -1
 
     def _split_args(self, args_text: str) -> list:
-        args = []
-        current = []
+        """Split a binding's argument list at commas outside strings and groups.
+
+        `delimiters` is a stack of open groups. Commas inside strings,
+        parentheses, brackets, or braces are ignored. `separators` holds
+        the character offsets of the other commas.
+
+        Each stack entry stores the opener and the length of `separators`
+        when that group opened. When a matching '>' closes a '<', the
+        saved length marks where to truncate the list. This drops the
+        comma inside `Pair<int, float>` and keeps any earlier separators.
+        If the '<' never closes, as in `py::arg("x") = a < b, py::arg("y")`,
+        the comma stays in the list. After scanning, split the input at
+        the remaining offsets.
+        """
+        separators = []
         delimiters = []
         closing = {')': '(', ']': '[', '}': '{', '>': '<'}
         in_string = False
         escape = False
-        for c in args_text:
+        for i, c in enumerate(args_text):
             if escape:
-                current.append(c)
                 escape = False
                 continue
             if c == '\\':
-                current.append(c)
                 escape = True
                 continue
             if c == '"':
                 in_string = not in_string
-                current.append(c)
                 continue
             if not in_string:
                 if c in '([{':
-                    delimiters.append(c)
-                elif c == '<' and (not delimiters or delimiters[-1] == '<'):
-                    # Nested expressions already protect their commas. Ignore
-                    # comparisons in lambda bodies and default arguments.
-                    delimiters.append(c)
+                    delimiters.append((c, len(separators)))
+                elif c == '<' and (not delimiters or delimiters[-1][0] == '<'):
+                    delimiters.append((c, len(separators)))
                 elif c in closing:
-                    # In particular, the '>' in a lambda's '->' return type
-                    # must not close an enclosing parenthesis or go negative.
-                    if delimiters and delimiters[-1] == closing[c]:
-                        delimiters.pop()
-                elif c == ',' and not delimiters:
-                    args.append("".join(current).strip())
-                    current = []
-                    continue
-            current.append(c)
-        if current:
-            args.append("".join(current).strip())
+                    if delimiters and delimiters[-1][0] == closing[c]:
+                        _, first_separator = delimiters.pop()
+                        if c == '>':
+                            del separators[first_separator:]
+                elif c == ',' and (not delimiters or delimiters[-1][0] == '<'):
+                    separators.append(i)
+
+        args = []
+        start = 0
+        for end in separators:
+            args.append(args_text[start:end].strip())
+            start = end + 1
+        if start < len(args_text):
+            args.append(args_text[start:].strip())
         return args
 
     def _extract_class_name(self, args_text: str) -> Optional[str]:
