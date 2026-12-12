@@ -114,24 +114,13 @@ Building the `install` target of your project will install the MaterialX C++ and
 
 ## MaterialX Versioning
 
-The MaterialX codebase uses a modified semantic versioning system where the *major* and *minor* versions match that of the corresponding [MaterialX Specification](https://materialx.org/Specification.html), and the *build* version represents engineering advances within that specification version.  MaterialX documents are similarly marked with the specification version they were authored in, and they are valid to load into any MaterialX codebase with an equal or higher specification version.
+Beginning with version 2.0.0, the MaterialX project follows [Semantic Versioning](https://semver.org/), where each release is identified by a *major*, *minor*, and *patch* version:
 
-Upgrading of MaterialX documents from earlier versions is handled at import time by the `Document::upgradeVersion()` method, which applies the syntax and node interface upgrades that have occurred in previous specification revisions.  This allows the syntax conventions of MaterialX and the names and interfaces of nodes to evolve over time, without invalidating documents from earlier versions.
+- A *patch* release contains only bug fixes and optimizations, and its libraries are binary compatible with earlier patch releases of the same minor version.
+- A *minor* release allows additions to the syntax of MaterialX documents and to the API for reading, writing, and editing them, along with changes to the nodes of the data libraries and breaking changes to the API for shader generation and rendering.
+- A *major* release also allows breaking changes to the syntax of MaterialX documents and to the API for reading, writing, and editing them.
 
-### MaterialX API Changes
-
-The following rules describe the categories of changes to the [MaterialX API](https://materialx.org/docs/api/classes.html) that are allowed in version upgrades:
-
-- In *build* version upgrades, only non-breaking changes to the MaterialX API are allowed.  For any API call that is modified in a build version upgrade, backwards compatibility should be maintained using deprecated C++ and Python wrappers for the original API call.
-- In *minor* and *major* version upgrades, breaking changes to the MaterialX API are allowed, though their benefit should be carefully weighed against their cost.  Any breaking changes to API calls should be highlighted in the release notes for the new version.
-
-### MaterialX Data Library Changes
-
-The following rules describe the categories of changes to the [MaterialX Data Libraries](https://github.com/AcademySoftwareFoundation/MaterialX/tree/main/libraries) that are allowed in version upgrades:
-
-- In *build* version upgrades, only additive changes and fixes to the MaterialX data libraries are allowed.  Additive changes are allowed to introduce new nodes, node versions, and node inputs with backwards-compatible default values.  Data library fixes are allowed to update a node implementation to improve its alignment with the specification, without making any changes to its name or interface.
-- In *minor* version upgrades, changes to the names and interfaces of MaterialX nodes are allowed, with the requirement that version upgrade logic be used to maintain the validity and visual interpretation of documents from earlier versions.
-- In *major* version upgrades, changes to the syntax rules of MaterialX documents are allowed, with the requirement that version upgrade logic be used to maintain the validity and visual interpretation of documents from earlier versions.  These changes usually require synchronized updates to both the MaterialX API and data libraries.
+Documents from earlier versions remain valid in each new release, and are upgraded at import time by the `Document::upgradeVersion()` method.  See the [MaterialX Versioning](https://github.com/AcademySoftwareFoundation/MaterialX/blob/main/documents/DeveloperGuide/Versioning.md) page for the complete versioning policy.
 
 ## Additional Links
 
