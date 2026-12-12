@@ -81,9 +81,9 @@ class MX_GENSHADER_API GenOptions
         shaderInterfaceType(SHADER_INTERFACE_COMPLETE),
         fileTextureVerticalFlip(false),
         xyzToWorkingSpace(
-            3.2406f, -0.9689f, 0.0557f,
-            -1.5372f, 1.8758f, -0.2040f,
-            -0.4986f, 0.0415f, 1.0570f),
+            3.240969941905f, -0.969243636281f, 0.055630079697f,
+            -1.53738317757f, 1.875967501508f, -0.203976958889f,
+            -0.498610760293f, 0.041555057407f, 1.056971514243f),
         addUpstreamDependencies(true),
         libraryPrefix("libraries"),
         emitColorTransforms(true),
@@ -123,8 +123,8 @@ class MX_GENSHADER_API GenOptions
     /// texture space convention. By default this option is false.
     bool fileTextureVerticalFlip;
 
-    /// Transform from CIE XYZ to the renderer's linear working color space.
-    /// Defaults to the CIE XYZ to lin_rec709 transform.
+    /// Transform CIE XYZ values with a D65 white point to the renderer's linear working color space.
+    /// Defaults to linear Rec.709. Set this matrix explicitly for other working spaces.
     Matrix33 xyzToWorkingSpace;
 
     /// An optional override for the target color space.

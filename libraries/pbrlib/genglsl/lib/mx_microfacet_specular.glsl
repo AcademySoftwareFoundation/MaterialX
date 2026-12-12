@@ -390,7 +390,11 @@ vec3 mx_fresnel_airy(float cosTheta, FresnelData fd)
     // Average parallel and perpendicular polarization
     I *= 0.5;
 
-    // Convert back to RGB reflectance
+    // Bradford adaptation from illuminant E to D65. The constructor takes columns.
+    const mat3 E_TO_D65 = mat3( 0.95314737, -0.03827266,  0.00261539,
+                                -0.02661088,  1.02885095, -0.00304736,
+                                 0.02391944,  0.00942171,  1.08948971);
+    I = mx_matrix_mul(E_TO_D65, I);
     I = clamp(mx_matrix_mul($xyzToWorkingSpace, I), 0.0, 1.0);
 
     return I;
