@@ -571,7 +571,7 @@ jobs:
         path: sdist
 
     - name: Install Doxygen (Windows)
-      uses: ssciwr/doxygen-install@f13be1686235deee0aeb6cdf56640170691dc96b # v1
+      uses: ssciwr/doxygen-install@fd93124e8e362a6d3d5729760a200a5478a6b0e1 # v2.0.4
       if: runner.os == 'Windows'
 
     - name: Build Wheel
