@@ -17,6 +17,12 @@ None
 
 The following MaterialX versions addressed the security issues listed within their section:
 
+### 1.39.6
+
+- [CVE-2026-57477](https://github.com/AcademySoftwareFoundation/MaterialX/security/advisories/GHSA-qvf4-x3cp-jwhp)
+- [CVE-2026-57478](https://github.com/AcademySoftwareFoundation/MaterialX/security/advisories/GHSA-h47r-p8xf-mphc)
+- [CVE-2026-57479](https://github.com/AcademySoftwareFoundation/MaterialX/security/advisories/GHSA-wc2g-f5g9-9jpf)
+
 ### 1.39.3
 
 - [CVE-2025-53009](https://github.com/AcademySoftwareFoundation/MaterialX/security/advisories/GHSA-wx6g-fm6f-w822)
