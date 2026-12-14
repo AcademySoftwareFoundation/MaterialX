@@ -443,13 +443,16 @@ class DocInserter:
         when that group opened. When a matching '>' closes a '<', the
         saved length marks where to truncate the list. This drops the
         comma inside `Pair<int, float>` and keeps any earlier separators.
-        If the '<' never closes, as in `py::arg("x") = a < b, py::arg("y")`,
-        the comma stays in the list. After scanning, split the input at
-        the remaining offsets.
+        A named binding argument after a comma ends any pending angle
+        matching, as in `py::arg("x") = a < b, py::arg("y") = c > d`.
+        An arrow's '>' also leaves pending angles open. Commas within
+        unclosed angle groups stay in the list. After scanning, split the
+        input at the remaining offsets.
         """
         separators = []
         delimiters = []
         closing = {')': '(', ']': '[', '}': '{', '>': '<'}
+        named_arg = re.compile(r'\s*(?:py|pybind11)::arg(?:_v)?\s*\(')
         in_string = False
         escape = False
         for i, c in enumerate(args_text):
@@ -468,12 +471,16 @@ class DocInserter:
                 elif c == '<' and (not delimiters or delimiters[-1][0] == '<'):
                     delimiters.append((c, len(separators)))
                 elif c in closing:
+                    if c == '>' and i > 0 and args_text[i - 1] == '-':
+                        continue
                     if delimiters and delimiters[-1][0] == closing[c]:
                         _, first_separator = delimiters.pop()
                         if c == '>':
                             del separators[first_separator:]
                 elif c == ',' and (not delimiters or delimiters[-1][0] == '<'):
                     separators.append(i)
+                    if delimiters and named_arg.match(args_text, i + 1):
+                        delimiters.clear()
 
         args = []
         start = 0
