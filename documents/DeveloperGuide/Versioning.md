@@ -1,6 +1,6 @@
 # MaterialX Versioning
 
-Beginning with version 2.0.0, the MaterialX project follows [Semantic Versioning](https://semver.org/), where each release is identified by a *major*, *minor*, and *patch* version.  The public API of the project, in the sense of Semantic Versioning, consists of the syntax of MaterialX documents and the stable tier of the MaterialX API, which is used to read, write, and edit them.  The evolving tier of the API, which includes shader generation and rendering, is not part of this public API, and is allowed to change in minor releases.  The nodes of the data libraries are also allowed to change in minor releases, as version upgrade logic maintains the validity and visual interpretation of documents from earlier versions.
+Beginning with version 2.0.0, the MaterialX project follows [Semantic Versioning](https://semver.org/), where each release is identified by a *major*, *minor*, and *patch* version.  The public API of the project, in the sense of Semantic Versioning, consists of the syntax of MaterialX documents and the [stable API](#api-changes), which is used to read, write, and edit them.  The [evolving API](#api-changes), which includes shader generation and rendering, is not part of this public API, and is allowed to change in minor releases.  The nodes of the data libraries are also allowed to change in minor releases, as version upgrade logic maintains the validity and visual interpretation of documents from earlier versions.
 
 The following table summarizes the changes that are allowed in each category of release, with each component described in the sections below:
 
@@ -13,6 +13,8 @@ The following table summarizes the changes that are allowed in each category of 
 | Specification | Clarifications only | Node changes and syntax additions | Syntax revisions |
 
 A patch release contains only bug fixes and optimizations, which leave the syntax rules, the interface of the MaterialX API, and the definitions of nodes unchanged.  All breaking changes are highlighted in the release notes for the new version, along with any fix that is expected to change the rendered appearance of existing documents.
+
+These rules define the minimum version increment that a change requires, and the MaterialX TSC may choose a larger increment for a release of particular significance, such as a major release for a substantial new feature that is purely additive.
 
 ## Document Versions
 
@@ -58,6 +60,8 @@ The following rules describe the categories of API changes that are allowed in e
 A change to the stable API is *additive* when client code written against an earlier minor version compiles without modification, and observes the same behavior from each call that it makes.  New classes, functions, methods, and overloads are additive, as are new parameters with default values that reproduce the earlier behavior of a call.  The removal or renaming of an API call is not additive, and neither is a change to its signature or its documented behavior, other than the fix of a bug.  A call in the stable API that is planned for removal is first marked as deprecated in a minor release, and is removed no earlier than the next major release.  This requirement does not apply to the evolving API, where a call can be removed in any minor release.
 
 The requirement for binary compatibility limits the fixes that are eligible for a patch release.  A fix that changes the signature of a function, or the data members or virtual methods of a class, is not binary compatible, and is deferred to the next minor release, even where it is confined to the evolving API.
+
+A module can be moved from the evolving API to the stable API in any minor release, by decision of the MaterialX TSC, as this only adds to the guarantees that are made to client code.  Moving a module from the stable API to the evolving API removes these guarantees, so it is a breaking change, and is allowed only in a major release.  Both changes are highlighted in the release notes for the new version.
 
 ## Data Library Changes
 

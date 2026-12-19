@@ -114,6 +114,8 @@ Building the `install` target of your project will install the MaterialX C++ and
 
 ## MaterialX Versioning
 
+In versions 1.x, the MaterialX codebase used a modified semantic versioning system, where the *major* and *minor* versions matched those of the corresponding [MaterialX Specification](https://materialx.org/Specification.html), and the *build* version represented engineering advances within that specification version.
+
 Beginning with version 2.0.0, the MaterialX project follows [Semantic Versioning](https://semver.org/), where each release is identified by a *major*, *minor*, and *patch* version:
 
 - A *patch* release contains only bug fixes and optimizations, and its libraries are binary compatible with earlier patch releases of the same minor version.
