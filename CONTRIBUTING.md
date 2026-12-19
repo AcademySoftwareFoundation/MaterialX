@@ -115,10 +115,17 @@ project and the majority of new work is proposed, tested, reviewed,
 and merged there.
 
 After sufficient work is done on the `main` branch and the MaterialX
-leadership determines that a release is due, they will mark a release with
-the current version tag and increment the development version for future
-work. This basic repository structure keeps maintenance low, while remaining
-simple to understand.
+leadership determines that a major or minor release is due, they will mark a
+release with the current version tag and increment the development version
+for future work. Beginning with version 2.0.0, a release branch is created at
+each of these releases, for example `release/2.0`, and all patch releases of
+that minor version are built from this branch.
+
+A fix is first merged to the `main` branch, and is then applied to the
+release branch if it meets the requirements for a patch release. These
+requirements are described in the
+[MaterialX Versioning](documents/DeveloperGuide/Versioning.md)
+page of the Developer Guide.
 
 The `main` branch may include untested features and is not generally stable
 enough for release. To retrieve a stable version of the source code, use any
