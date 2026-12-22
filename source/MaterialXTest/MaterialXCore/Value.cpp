@@ -5,6 +5,7 @@
 
 #include <MaterialXTest/External/Catch/catch.hpp>
 
+#include <MaterialXCore/Document.h>
 #include <MaterialXCore/Util.h>
 #include <MaterialXCore/Value.h>
 
@@ -130,4 +131,46 @@ TEST_CASE("Typed values", "[value]")
     mx::ValuePtr value = mx::Value::createValue("text");
     REQUIRE(value->isA<std::string>());
     REQUIRE(value->asA<std::string>() == "text");
+}
+
+TEST_CASE("Struct value strings", "[value]")
+{
+    mx::DocumentPtr doc = mx::createDocument();
+    mx::TypeDefPtr structTypeDef = doc->addTypeDef("mystruct");
+    structTypeDef->addMember("x")->setType("float");
+    structTypeDef->addMember("y")->setType("float");
+
+    mx::TypeDefPtr nestedTypeDef = doc->addTypeDef("mynested");
+    nestedTypeDef->addMember("inner")->setType("mystruct");
+
+    // A well formed value converts to an aggregate of its members
+    mx::InputPtr good = doc->addInput("good", "mystruct");
+    good->setValueString("{1.0; 2.0}");
+    mx::ValuePtr goodValue = good->getValue();
+    REQUIRE(goodValue != nullptr);
+    REQUIRE(goodValue->isA<mx::AggregateValue>());
+    REQUIRE(goodValue->asA<mx::AggregateValue>().getMembers().size() == 2);
+
+    // A value with the wrong number of initializers yields an empty pointer,
+    // as Value::createValueFromStrings documents, rather than throwing
+    mx::InputPtr badCount = doc->addInput("badCount", "mystruct");
+    badCount->setValueString("5");
+    REQUIRE(badCount->getValue() == nullptr);
+
+    // A member that is itself not convertible yields an empty pointer too
+    mx::InputPtr badMember = doc->addInput("badMember", "mystruct");
+    badMember->setValueString("{1.0; notafloat}");
+    REQUIRE(badMember->getValue() == nullptr);
+
+    // The same holds one level down, so a bad leaf does not leave a partly
+    // built aggregate behind
+    mx::InputPtr badNested = doc->addInput("badNested", "mynested");
+    badNested->setValueString("{{1.0}}");
+    REQUIRE(badNested->getValue() == nullptr);
+
+    // Document::validate reports the invalid values instead of letting the
+    // exception escape
+    std::string message;
+    REQUIRE(doc->validate(&message) == false);
+    REQUIRE(message.find("Invalid value") != std::string::npos);
 }
