@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <nodegraph name="remap_float">
     <remap name="remap1" type="float">
       <input name="in" type="float" value="0.2000" />

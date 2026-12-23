@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <nodegraph name="green_material_graph">
     <input name="input_shader" type="surfaceshader" />
     <surfacematerial name="mat" type="material">

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <!-- Geometric node unit tests, also useful for debug visualization of geometric streams -->
   <normal name="normal_object" type="vector3">
     <input name="space" type="string" value="object" />

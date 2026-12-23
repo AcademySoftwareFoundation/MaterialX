@@ -422,3 +422,36 @@ TEST_CASE("Document upgrade swizzle empty value", "[document]")
     REQUIRE(node->getCategory() == "constant");
     REQUIRE(node->getInput("value")->getValueString() == "0, 0, 0");
 }
+
+TEST_CASE("Document upgrade from 1.39", "[document]")
+{
+    // The syntax and node definitions of 2.0 are unchanged from 1.39, so the
+    // upgrade must update the document version and leave its content unmodified.
+    mx::DocumentPtr doc = mx::createDocument();
+    mx::XmlReadOptions readOptions;
+    readOptions.upgradeVersion = false;
+    mx::readFromXmlString(
+        doc,
+        R"(<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <nodegraph name="NG1">
+    <constant name="constant1" type="color3">
+      <input name="value" type="color3" value="0.5, 0.5, 0.5"/>
+    </constant>
+    <output name="out" type="color3" nodename="constant1"/>
+  </nodegraph>
+</materialx>
+)",
+        mx::FileSearchPath(),
+        &readOptions);
+    REQUIRE(doc->getVersionIntegers() == std::make_pair(1, 39));
+
+    mx::DocumentPtr upgradedDoc = doc->copy();
+    upgradedDoc->upgradeVersion();
+    REQUIRE(upgradedDoc->getVersionIntegers() == mx::createDocument()->getVersionIntegers());
+    REQUIRE(upgradedDoc->validate());
+
+    // Apart from its version, the upgraded document matches the original.
+    doc->setVersionString(upgradedDoc->getVersionString());
+    REQUIRE(*upgradedDoc == *doc);
+}

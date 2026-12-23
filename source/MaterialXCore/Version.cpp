@@ -1472,6 +1472,14 @@ void Document::upgradeVersion()
         minorVersion = 39;
     }
 
+    // Upgrade from 1.39 to 2.0
+    if (majorVersion == 1 && minorVersion == 39)
+    {
+        // The syntax and node definitions of 2.0 are unchanged from 1.39, so only the version is upgraded.
+        majorVersion = 2;
+        minorVersion = 0;
+    }
+
     std::pair<int, int> upgradedVersion(majorVersion, minorVersion);
     if (upgradedVersion == expectedVersion)
     {

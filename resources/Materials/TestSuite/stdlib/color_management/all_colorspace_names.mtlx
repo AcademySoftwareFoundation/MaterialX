@@ -7,7 +7,7 @@
     implemented correctly. Assuming an sRGB transfer function is applied to the .png, the RGB
     value should be [200,100,50].
  -->
-<materialx version="1.39" colorspace="lin_rec709_scene">
+<materialx version="2.0" colorspace="lin_rec709_scene">
   <texcoord name="texcoord1" type="vector2" />
   <extract name="ext_y" type="float">
     <input name="in" type="vector2" nodename="texcoord1" />

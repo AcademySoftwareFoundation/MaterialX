@@ -1,11 +1,11 @@
 <!-----
-MaterialX Physically Based Shading Nodes v1.39
+MaterialX Physically Based Shading Nodes v2.0
 ----->
 
 
 # MaterialX Physically Based Shading Nodes
 
-**Version 1.39**  
+**Version 2.0**  
 Niklas Harrysson - Lumiere Software  
 Doug Smythe - Industrial Light & Magic  
 Jonathan Stone - Lucasfilm Advanced Development Group  

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <surfacematerial name="defaultgeomprop" type="material" nodedef="ND_surfacematerial">
     <input name="surfaceshader" type="surfaceshader" nodename="standard_surface1" />
   </surfacematerial>
