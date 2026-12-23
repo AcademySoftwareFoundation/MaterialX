@@ -2,7 +2,7 @@
 <!-- 
 Test that a colorspace on an image and on a color4 value work.
  -->
-<materialx version="1.39" colorspace="lin_rec709_scene">
+<materialx version="2.0" colorspace="lin_rec709_scene">
   <nodegraph name="ng1">
     <image name="image_srgb" type="color3">
       <input name="file" type="filename" value="resources/Images/grid.png" colorspace="srgb_rec709_scene" />

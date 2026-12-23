@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39" colorspace="lin_rec709">
+<materialx version="2.0" colorspace="lin_rec709">
   <nodegraph name="NG_OnyxHextiled" fileprefix="../../../Images/">
     <input name="tiling" type="float" value="4.0" uiname="Tiling" uifolder="Hex Tiling" />
     <input name="rotation" type="float" value="1.0" uiname="Rotation" uifolder="Hex Tiling" />

@@ -5,7 +5,7 @@
     test is working correctly, you should see a rectangle mapped onto a gray sphere 
     containing ten vertical strips. Each vertical strip should be a constant color.
  -->
-<materialx version="1.39">
+<materialx version="2.0">
   <standard_surface name="standard_surface1" type="surfaceshader" nodedef="ND_standard_surface_surfaceshader">
     <input name="base_color" type="color3" nodename="col_mask_high" />
   </standard_surface>

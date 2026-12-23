@@ -1,11 +1,11 @@
 <!-----
-MaterialX NPR Shading Nodes v1.39
+MaterialX NPR Shading Nodes v2.0
 ----->
 
 
 # MaterialX NPR Shading Nodes
 
-**Version 1.39**  
+**Version 2.0**  
 Doug Smythe - Industrial Light & Magic  
 Jonathan Stone - Lucasfilm Advanced Development Group  
 July 1, 2024

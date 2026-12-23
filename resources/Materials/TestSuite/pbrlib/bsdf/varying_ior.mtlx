@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <!-- Define a surface shader node using transmission IOR -->
   <nodedef name="ND_foo_surface" node="foo_surface">
     <input name="ior" type="float" value="1.33" />

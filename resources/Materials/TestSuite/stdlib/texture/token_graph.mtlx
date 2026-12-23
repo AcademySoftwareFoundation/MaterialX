@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <!-- use tokens which are defined by the parent nodegraph -->
   <nodegraph name="Parent_Token_Graph">
     <token name="Image_Name" type="string" value="cloth" uiname="Image Name" />

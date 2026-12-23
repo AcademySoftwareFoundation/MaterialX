@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <UsdUVTexture name="texture_base_color" type="multioutput">
     <input name="file" type="filename" value="resources/Images/brass_color.jpg" colorspace="srgb_texture" />
   </UsdUVTexture>

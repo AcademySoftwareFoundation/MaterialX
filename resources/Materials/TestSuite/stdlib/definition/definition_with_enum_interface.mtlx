@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
 
   <!-- create a custom node that exposes an enumeration input via "interfacename" -->
   <nodedef name="ND_positionwrapper" node="positionwrapper">
