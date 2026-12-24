@@ -78,47 +78,6 @@ jobs:
           python: 3.14
           clang_format: ON
 
-        - name: MacOS_Xcode_16_Python311
-          os: macos-15
-          compiler: xcode
-          compiler_version: "16.0"
-          cmake_config: -DMATERIALX_BUILD_SHARED_LIBS=ON -DMATERIALX_BUILD_DATA_LIBRARY=ON
-          python: 3.11
-
-        - name: MacOS_Xcode_16_Python313
-          os: macos-15
-          compiler: xcode
-          compiler_version: "16.4"
-          python: 3.13
-          tool_render_captures: ON
-          extended_build_osl: ON
-          cmake_config: -DMATERIALX_TEST_RENDER_GLSL=OFF
-          extended_cmake_config: -DMATERIALX_TEST_REFERENCE_QUALITY=ON
-
-        - name: MacOS_Xcode_26_Python314
-          os: macos-26
-          compiler: xcode
-          compiler_version: "26.0"
-          python: 3.14
-          test_shaders: ON
-          static_analysis: ON
-          cmake_config: -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-
-        - name: MacOS_Xcode_DynamicAnalysis
-          os: macos-15
-          compiler: xcode
-          compiler_version: "16.4"
-          python: None
-          dynamic_analysis: ON
-          cmake_config: -DMATERIALX_DYNAMIC_ANALYSIS=ON
-
-        - name: iOS_Xcode_26
-          os: macos-26
-          compiler: xcode
-          compiler_version: "26.0"
-          python: None
-          cmake_config: -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=`xcrun --sdk iphoneos --show-sdk-path` -DCMAKE_OSX_ARCHITECTURES=arm64
-
         - name: Windows_VS2022_Win32_Python39
           os: windows-2022
           architecture: x86
@@ -155,7 +114,7 @@ jobs:
           python: None
           cmake_config: -G "Ninja" -DMATERIALX_BUILD_SHARED_LIBS=ON -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
 
-    steps:
+    steps: &build_steps
     - name: Sync Repository
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       with:
@@ -449,6 +408,62 @@ jobs:
         path: build/bin/**/*.txt
         if-no-files-found: ignore
 
+  # MacOS and iOS builds, which run in the main repository and in manually
+  # triggered workflows.  These builds are skipped for a push to a fork, as
+  # personal accounts have limited access to hosted MacOS runners.
+  build-macos:
+    name: Build
+    if: github.repository == 'AcademySoftwareFoundation/MaterialX' || github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    env:
+      IS_EXTENDED_BUILD: ${{ inputs.extended == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - name: MacOS_Xcode_16_Python311
+          os: macos-15
+          compiler: xcode
+          compiler_version: "16.0"
+          cmake_config: -DMATERIALX_BUILD_SHARED_LIBS=ON -DMATERIALX_BUILD_DATA_LIBRARY=ON
+          python: 3.11
+
+        - name: MacOS_Xcode_16_Python313
+          os: macos-15
+          compiler: xcode
+          compiler_version: "16.4"
+          python: 3.13
+          tool_render_captures: ON
+          extended_build_osl: ON
+          cmake_config: -DMATERIALX_TEST_RENDER_GLSL=OFF
+          extended_cmake_config: -DMATERIALX_TEST_REFERENCE_QUALITY=ON
+
+        - name: MacOS_Xcode_26_Python314
+          os: macos-26
+          compiler: xcode
+          compiler_version: "26.0"
+          python: 3.14
+          test_shaders: ON
+          static_analysis: ON
+          cmake_config: -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+        - name: MacOS_Xcode_DynamicAnalysis
+          os: macos-15
+          compiler: xcode
+          compiler_version: "16.4"
+          python: None
+          dynamic_analysis: ON
+          cmake_config: -DMATERIALX_DYNAMIC_ANALYSIS=ON
+
+        - name: iOS_Xcode_26
+          os: macos-26
+          compiler: xcode
+          compiler_version: "26.0"
+          python: None
+          cmake_config: -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=`xcrun --sdk iphoneos --show-sdk-path` -DCMAKE_OSX_ARCHITECTURES=arm64
+
+    steps: *build_steps
+
   javascript:
     name: JavaScript
     runs-on: ubuntu-26.04
@@ -571,7 +586,7 @@ jobs:
         path: sdist
 
     - name: Install Doxygen (Windows)
-      uses: ssciwr/doxygen-install@f13be1686235deee0aeb6cdf56640170691dc96b # v1
+      uses: ssciwr/doxygen-install@fd93124e8e362a6d3d5729760a200a5478a6b0e1 # v2.0.4
       if: runner.os == 'Windows'
 
     - name: Build Wheel
