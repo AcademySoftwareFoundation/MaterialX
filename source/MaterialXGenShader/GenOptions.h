@@ -13,6 +13,8 @@
 
 #include <MaterialXFormat/File.h>
 
+#include <MaterialXCore/Types.h>
+
 MATERIALX_NAMESPACE_BEGIN
 
 /// Type of shader interface to be generated
@@ -78,6 +80,10 @@ class MX_GENSHADER_API GenOptions
     GenOptions() :
         shaderInterfaceType(SHADER_INTERFACE_COMPLETE),
         fileTextureVerticalFlip(false),
+        xyzToWorkingSpace(
+            3.240969941905f, -0.969243636281f, 0.055630079697f,
+            -1.53738317757f, 1.875967501508f, -0.203976958889f,
+            -0.498610760293f, 0.041555057407f, 1.056971514243f),
         addUpstreamDependencies(true),
         libraryPrefix("libraries"),
         emitColorTransforms(true),
@@ -120,6 +126,10 @@ class MX_GENSHADER_API GenOptions
     /// (e.g. MDL), or when the client compensates by flipping images
     /// vertically at upload time, as web clients typically do.
     bool fileTextureVerticalFlip;
+
+    /// Transform CIE XYZ values with a D65 white point to the renderer's linear working color space.
+    /// Defaults to linear Rec.709. Set this matrix explicitly for other working spaces.
+    Matrix33 xyzToWorkingSpace;
 
     /// An optional override for the target color space.
     /// Shader fragments will be generated to transform

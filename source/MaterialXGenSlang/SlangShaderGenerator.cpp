@@ -756,8 +756,6 @@ void SlangShaderGenerator::SlangSyntaxFromGlsl(ShaderStage& shaderStage) const
     replaceTokens["const int FRESNEL_MODEL_DIELECTRIC"] = "static const int FRESNEL_MODEL_DIELECTRIC";
     replaceTokens["const int FRESNEL_MODEL_CONDUCTOR"] = "static const int FRESNEL_MODEL_CONDUCTOR";
     replaceTokens["const int FRESNEL_MODEL_SCHLICK"] = "static const int FRESNEL_MODEL_SCHLICK";
-    // Specific to blackbody
-    replaceTokens["const float3x3 XYZ_to_RGB"] = "static const float3x3 XYZ_to_RGB";
 
     size_t pos = 0;
     auto isAllowedAfterToken = [](char ch) -> bool
