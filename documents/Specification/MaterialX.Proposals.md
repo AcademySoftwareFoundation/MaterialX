@@ -1,11 +1,11 @@
 <!-----
-MaterialX Proposals v1.39
+MaterialX Proposals v2.0
 ----->
 
 
 # MaterialX: Proposed Additions and Changes
 
-**Proposals for Version 1.39**  
+**Proposals for Version 2.0**  
 September 15, 2024
 
 

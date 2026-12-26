@@ -1,11 +1,11 @@
 <!-----
-MaterialX Standard Nodes v1.39
+MaterialX Standard Nodes v2.0
 ----->
 
 
 # MaterialX Standard Nodes
 
-**Version 1.39**  
+**Version 2.0**  
 Doug Smythe - Industrial Light & Magic  
 Jonathan Stone - Lucasfilm Advanced Development Group  
 November 9, 2025

@@ -1,11 +1,11 @@
 <!-----
-MaterialX Supplemental Notes v1.39
+MaterialX Supplemental Notes v2.0
 ----->
 
 
 # MaterialX: Supplemental Notes
 
-**Version 1.39**  
+**Version 2.0**  
 Doug Smythe - Industrial Light & Magic  
 Jonathan Stone - Lucasfilm Advanced Development Group  
 March 25, 2023  

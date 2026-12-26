@@ -1,10 +1,10 @@
 <!-----
-README for MaterialX Specification v1.39
+README for MaterialX Specification v2.0
 ----->
 
 **MaterialX** is an open standard for representing rich material and look-development content in computer graphics, enabling its platform-independent description and exchange across applications and renderers.  MaterialX addresses the need for a common, open standard to represent the data values and relationships required to describe the look of a computer graphics model, including shading networks, patterns and texturing, complex nested materials and geometric assignments. To further encourage interchangeable CG look setups, MaterialX also defines a large set of standard shading and processing nodes with a precise mechanism for functional extensibility.
 
-The documents in this folder comprise the complete MaterialX Specification, version 1.39.
+The documents in this folder comprise the complete MaterialX Specification, version 2.0.
 
 * [**MaterialX Specification**](./MaterialX.Specification.md) - the main Specification, describing definitions and core functionality
 * [**MaterialX Standard Nodes**](./MaterialX.StandardNodes.md) - describes the standard node library
@@ -17,6 +17,9 @@ The documents in this folder comprise the complete MaterialX Specification, vers
 <p>
 
 ---
+
+
+**MaterialX v2.0** is the first version to follow [Semantic Versioning](https://semver.org/).  Its syntax and node definitions are unchanged from v1.39, so documents from v1.39 are upgraded to v2.0 with no changes to their content.
 
 
 **MaterialX v1.39** provides the following enhancements over v1.38:

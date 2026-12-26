@@ -1,11 +1,11 @@
 <!-----
-MaterialX Geometry Extensions v1.39
+MaterialX Geometry Extensions v2.0
 ----->
 
 
 # MaterialX Geometry Extensions
 
-**Version 1.39**  
+**Version 2.0**  
 Doug Smythe - Industrial Light & Magic  
 Jonathan Stone - Lucasfilm Advanced Development Group  
 October 21, 2022  

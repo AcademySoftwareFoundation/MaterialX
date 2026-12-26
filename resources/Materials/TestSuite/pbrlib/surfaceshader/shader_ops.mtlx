@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <!-- Define a node that implements a checker board pattern -->
   <!-- Using a graph for the implementation.                 -->
   <nodedef name="ND_checker_float" node="checker">

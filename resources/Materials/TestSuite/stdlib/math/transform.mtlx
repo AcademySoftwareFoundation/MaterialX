@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <!-- point space transform -->
   <nodegraph name="tf_point_vector3">
     <transformpoint name="transformpoint1" type="vector3">

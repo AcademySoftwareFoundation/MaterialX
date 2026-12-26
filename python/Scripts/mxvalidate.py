@@ -55,7 +55,7 @@ def main():
         backdrops = doc.getBackdrops()
 
         print("----------------------------------")
-        print("Document Version: {}.{:02d}".format(*doc.getVersionIntegers()))
+        print("Document Version: {}.{}".format(*doc.getVersionIntegers()))
         print("%4d Custom Type%s%s" % (len(typedefs), pl(typedefs), listContents(typedefs, opts.resolve)))
         print("%4d Custom GeomProp%s%s" % (len(geompropdefs), pl(geompropdefs), listContents(geompropdefs, opts.resolve)))
         print("%4d NodeDef%s%s" % (len(nodedefs), pl(nodedefs), listContents(nodedefs, opts.resolve)))

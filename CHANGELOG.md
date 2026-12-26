@@ -1,5 +1,7 @@
 # Change Log
 
+## [2.0.0] - Development
+
 ## [1.39.6] - 2026-12-02
 
 ### Added

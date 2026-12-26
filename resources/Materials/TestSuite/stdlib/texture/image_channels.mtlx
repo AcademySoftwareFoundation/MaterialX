@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39" colorspace="srgb_texture">
+<materialx version="2.0" colorspace="srgb_texture">
   <!--
   Image channel promotion test, reading a single-channel image through each output type.
   Channels beyond those in the image file are expected to be zero, aside from the fourth

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <!-- Scalar-first counterpart of mixedoutput.mtlx: both output orders must work. -->
   <nodedef name="ND_mixedoutput2" node="mixedoutput2">
     <output name="weight" type="float" />

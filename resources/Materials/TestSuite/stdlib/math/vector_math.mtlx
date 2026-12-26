@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <nodegraph name="normalize_vector2">
     <normalize name="normalize1" type="vector2">
       <input name="in" type="vector2" value="1.0000, 0.5000" />

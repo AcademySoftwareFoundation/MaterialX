@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<materialx version="1.39">
+<materialx version="2.0">
   <nodedef name="ND_network_surface" node="network_surface">
     <input name="base_color_filename" type="filename" value="" />
     <output name="out" type="surfaceshader" />
