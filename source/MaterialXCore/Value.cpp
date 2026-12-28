@@ -275,7 +275,14 @@ ValuePtr Value::createValueFromStrings(const string& value, const string& type, 
     if (typeDef && !typeDef->getMembers().empty())
     {
         // If we're given a TypeDef pointer that has child members, then we can create a new AggregateValue.
-        return AggregateValue::createAggregateValueFromString(value, type, typeDef);
+        try
+        {
+            return AggregateValue::createAggregateValueFromString(value, type, typeDef);
+        }
+        catch (Exception&)
+        {
+            return ValuePtr();
+        }
     }
 
     return TypedValue<string>::createFromString(value);
@@ -386,7 +393,12 @@ AggregateValuePtr AggregateValue::createAggregateValueFromString(const string& v
         ConstTypeDefPtr subTypeDef = doc->getTypeDef(members[i]->getType());
 
         // Calling Value::createValueFromStrings() here allows support for recursively nested structs.
-        result->appendValue(Value::createValueFromStrings(subValues[i], member->getType(), subTypeDef));
+        ValuePtr memberValue = Value::createValueFromStrings(subValues[i], member->getType(), subTypeDef);
+        if (!memberValue)
+        {
+            throw Exception("Invalid initializer for member " + member->getName());
+        }
+        result->appendValue(memberValue);
     }
 
     return result;
