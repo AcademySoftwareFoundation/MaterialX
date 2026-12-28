@@ -7,6 +7,9 @@
 
 #include <MaterialXCore/Document.h>
 
+#include <functional>
+#include <set>
+
 MATERIALX_NAMESPACE_BEGIN
 
 const string GEOM_PATH_SEPARATOR = "/";
@@ -125,15 +128,26 @@ vector<CollectionPtr> Collection::getIncludeCollections() const
 
 bool Collection::hasIncludeCycle() const
 {
-    try
+    // Walk the include chain directly, rather than via matchesGeomString,
+    // which returns early when this collection's own include geometry matches.
+    std::set<ConstCollectionPtr> path;
+    std::function<bool(ConstCollectionPtr)> visit = [&](ConstCollectionPtr collection)
     {
-        matchesGeomString(UNIVERSAL_GEOM_NAME);
-    }
-    catch (ExceptionFoundCycle&)
-    {
-        return true;
-    }
-    return false;
+        if (!path.insert(collection).second)
+        {
+            return true;
+        }
+        for (ConstCollectionPtr included : collection->getIncludeCollections())
+        {
+            if (visit(included))
+            {
+                return true;
+            }
+        }
+        path.erase(collection);
+        return false;
+    };
+    return visit(getSelf()->asA<Collection>());
 }
 
 bool Collection::matchesGeomString(const string& geom) const

@@ -94,6 +94,32 @@ TEST_CASE("Geom elements", "[geom]")
     collection1->setIncludeCollection(nullptr);
     REQUIRE(doc->validate());
 
+    // Test that an include cycle is detected even when includegeom matches everything.
+    collection1->setIncludeGeom("/");
+    collection2->setIncludeGeom("/");
+    collection1->setIncludeCollection(collection2);
+    REQUIRE(collection1->hasIncludeCycle());
+    REQUIRE(collection2->hasIncludeCycle());
+    REQUIRE(!doc->validate());
+    collection1->setIncludeCollection(nullptr);
+    collection1->setIncludeGeom("/scene1");
+    collection2->setIncludeGeom("");
+    REQUIRE(doc->validate());
+
+    // A self-include is a cycle, while a diamond-shaped include graph is not.
+    collection1->setIncludeCollection(collection1);
+    REQUIRE(collection1->hasIncludeCycle());
+    collection1->setIncludeCollection(nullptr);
+    mx::CollectionPtr collection3 = doc->addCollection("collection3");
+    mx::CollectionPtr collection4 = doc->addCollection("collection4");
+    collection3->setIncludeCollectionString("collection1,collection2");
+    collection4->setIncludeCollectionString("collection1,collection3");
+    collection2->setIncludeCollection(collection1);
+    REQUIRE(!collection4->hasIncludeCycle());
+    REQUIRE(doc->validate());
+    doc->removeChild("collection3");
+    doc->removeChild("collection4");
+
     // Test geometry string substitutions.
     collection1->setGeomPrefix("/root");
     REQUIRE(collection1->matchesGeomString("/root/scene1"));
