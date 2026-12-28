@@ -97,7 +97,7 @@ float mx_gradient_float(int mxp_hash, float mxp_x, float mxp_y, float mxp_z)
     // use vectors pointing to the edges of the cube
     int h = mxp_hash & 15;
     float u = h<8 ? mxp_x : mxp_y;
-    float v = h<4 ? mxp_y : ((h==12)||(h==14)) ? mxp_x : mxp_z;
+    float v = h<4 ? mxp_y : ((h&13)==12) ? mxp_x : mxp_z;
     return (((h&1)!=0)?-u:u) + (((h&2)!=0)?-v:v);
 }
 float3 mx_gradient_float3(int3 mxp_hash, float mxp_x, float mxp_y)
