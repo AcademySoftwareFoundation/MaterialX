@@ -11,6 +11,7 @@
 /// any public header in the MaterialXGenShader library.
 
 #include <MaterialXCore/Exception.h>
+#include <sstream>
 
 MATERIALX_NAMESPACE_BEGIN
 
