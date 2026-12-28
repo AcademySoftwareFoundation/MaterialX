@@ -682,7 +682,7 @@ if(NOT SKBUILD)
                                   PATH_VARS CMAKE_INSTALL_PREFIX CMAKE_PROJECT_NAME)
     write_basic_package_version_file(${PROJECT_BINARY_DIR}/cmake/${CMAKE_PROJECT_NAME}ConfigVersion.cmake
                                      VERSION ${MATERIALX_LIBRARY_VERSION}
-                                     COMPATIBILITY AnyNewerVersion)
+                                     COMPATIBILITY SameMinorVersion)
 
     # Install auto-generated CMake configuration files
     install(EXPORT MaterialX
