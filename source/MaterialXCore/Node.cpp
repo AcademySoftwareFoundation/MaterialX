@@ -392,7 +392,7 @@ void GraphElement::flattenSubgraphs(const string& target, NodePredicate filter)
                             destName = destNode->getName();
                         }
                         downstreamPort->setNodeName(destName);
-                        downstreamPort->setOutputString(EMPTY_STRING);
+                        downstreamPort->setOutputString(subGraphOutput->getOutputString());
                     }
                 }
             }
