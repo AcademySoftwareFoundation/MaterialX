@@ -192,7 +192,11 @@ bool PortElement::validate(string* message) const
                 // Document has no concept of a multioutput type
                 output = getDocument()->getOutput(outputString);
             }
-            validateRequire(output != nullptr, res, message, "No output found for port connection");
+
+            // The outputs of a node are defined by its declaration, which may
+            // gain outputs in a later minor version.
+            validateRequire(output != nullptr || (hasNodeName() && getDocument()->hasLaterMinorVersion()), res, message,
+                            "No output found for port connection");
 
             if (output)
             {

@@ -455,3 +455,109 @@ TEST_CASE("Document upgrade from 1.39", "[document]")
     doc->setVersionString(upgradedDoc->getVersionString());
     REQUIRE(*upgradedDoc == *doc);
 }
+
+TEST_CASE("Document from later version", "[document]")
+{
+    const int majorVersion = std::get<0>(mx::getVersionIntegers());
+    const int minorVersion = std::get<1>(mx::getVersionIntegers());
+    const std::string currentVersion = std::to_string(majorVersion) + "." + std::to_string(minorVersion);
+    const std::string laterMinorVersion = std::to_string(majorVersion) + "." + std::to_string(minorVersion + 1);
+    const std::string laterMajorVersion = std::to_string(majorVersion + 1) + ".0";
+
+    // Read a document of the given version, consisting of a set of valid
+    // declarations followed by the given content.
+    auto readDocument = [](const std::string& version, const std::string& content = mx::EMPTY_STRING)
+    {
+        mx::DocumentPtr doc = mx::createDocument();
+        mx::readFromXmlString(
+            doc,
+            R"(<?xml version="1.0"?>
+<materialx version=")" + version + R"(">
+  <unittypedef name="distance"/>
+  <unitdef name="UD_distance" unittype="distance">
+    <unit name="meter" scale="1.0"/>
+  </unitdef>
+  <nodedef name="ND_declared_float" node="declared">
+    <input name="in" type="float" value="0.0" unittype="distance"/>
+    <output name="out" type="float"/>
+  </nodedef>
+)" + content + R"(
+</materialx>
+)");
+        return doc;
+    };
+
+    // Return the validity of a document with the given version and content,
+    // verifying that a validation message is generated only when invalid.
+    auto isValid = [&](const std::string& version, const std::string& content = mx::EMPTY_STRING)
+    {
+        std::string message;
+        bool valid = readDocument(version, content)->validate(&message);
+        REQUIRE(valid == message.empty());
+        return valid;
+    };
+
+    // A document with a later minor version is valid, while a document with
+    // a later major version is unsupported.
+    REQUIRE(isValid(currentVersion));
+    REQUIRE(isValid(laterMinorVersion));
+    REQUIRE(!isValid(laterMajorVersion));
+    REQUIRE(!readDocument(currentVersion)->hasLaterMinorVersion());
+    REQUIRE(readDocument(laterMinorVersion)->hasLaterMinorVersion());
+    REQUIRE(!readDocument(laterMajorVersion)->hasLaterMinorVersion());
+
+    // Content that is not recognized is a data error in a document with the
+    // version of the library, and is treated as potential future content in
+    // a document with a later minor version.
+    const mx::StringVec unrecognizedContent =
+    {
+        // A node that is missing a type.
+        R"(<future_element name="element1"/>)",
+
+        // A node type that is missing from its declarations.
+        R"(<declared name="node1" type="color3"/>)",
+
+        // A node input that is missing from its declaration.
+        R"(<declared name="node1" type="float">
+             <input name="future_input" type="float" value="1.0"/>
+           </declared>)",
+
+        // A node output that is missing from its declaration.
+        R"(<declared name="node1" type="float"/>
+           <declared name="node2" type="float">
+             <input name="in" type="float" nodename="node1" output="future_output"/>
+           </declared>)",
+
+        // A unit that is missing from its unit type.
+        R"(<declared name="node1" type="float">
+             <input name="in" type="float" value="1.0" unit="future_unit" unittype="distance"/>
+           </declared>)",
+
+        // A unit type that is not defined.
+        R"(<declared name="node1" type="float">
+             <input name="in" type="float" value="1.0" unit="future_unit" unittype="future_unittype"/>
+           </declared>)",
+    };
+    for (const std::string& content : unrecognizedContent)
+    {
+        REQUIRE(!isValid(currentVersion, content));
+        REQUIRE(isValid(laterMinorVersion, content));
+    }
+
+    // Content that is invalid in every version, such as a connection to a
+    // node that does not exist, remains a data error.
+    const std::string invalidContent =
+        R"(<declared name="node1" type="float">
+             <input name="in" type="float" nodename="missing_node"/>
+           </declared>)";
+    REQUIRE(!isValid(currentVersion, invalidContent));
+    REQUIRE(!isValid(laterMinorVersion, invalidContent));
+
+    // The version and unrecognized content of a document with a later minor
+    // version are preserved on write.
+    mx::DocumentPtr laterDoc = readDocument(laterMinorVersion, R"(<future_element name="element1" future_attribute="value"/>)");
+    mx::DocumentPtr writtenDoc = mx::createDocument();
+    mx::readFromXmlString(writtenDoc, mx::writeToXmlString(laterDoc));
+    REQUIRE(writtenDoc->getVersionString() == laterMinorVersion);
+    REQUIRE(writtenDoc->getChild("element1")->getAttribute("future_attribute") == "value");
+}

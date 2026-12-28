@@ -329,6 +329,13 @@ std::pair<int, int> Document::getVersionIntegers() const
     return InterfaceElement::getVersionIntegers();
 }
 
+bool Document::hasLaterMinorVersion() const
+{
+    std::pair<int, int> documentVersion = getVersionIntegers();
+    return documentVersion.first == MATERIALX_MAJOR_VERSION &&
+           documentVersion.second > MATERIALX_MINOR_VERSION;
+}
+
 vector<PortElementPtr> Document::getMatchingPorts(const string& nodeName) const
 {
     return _cache->getMatchingPorts(nodeName);
@@ -406,9 +413,13 @@ vector<InterfaceElementPtr> Document::getMatchingImplementations(const string& n
 bool Document::validate(string* message) const
 {
     bool res = true;
+    std::pair<int, int> documentVersion = getVersionIntegers();
     std::pair<int, int> expectedVersion(MATERIALX_MAJOR_VERSION, MATERIALX_MINOR_VERSION);
-    validateRequire(getVersionIntegers() >= expectedVersion, res, message, "Unsupported document version");
-    validateRequire(getVersionIntegers() <= expectedVersion, res, message, "Future document version");
+    validateRequire(documentVersion >= expectedVersion, res, message, "Unsupported document version");
+
+    // A later minor version is valid, as only additive changes are allowed to
+    // document syntax in minor releases, but a later major version is not.
+    validateRequire(documentVersion.first <= MATERIALX_MAJOR_VERSION, res, message, "Unsupported later major version");
     return GraphElement::validate(message) && res;
 }
 
