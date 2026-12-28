@@ -100,6 +100,43 @@ TEST_CASE("GenShader: GLSL Unique Names", "[genglsl]")
     GenShaderUtil::testUniqueNames(context, mx::Stage::PIXEL);
 }
 
+TEST_CASE("GenShader: GLSL XYZ to Working Space", "[genglsl]")
+{
+    const mx::FileSearchPath searchPath = mx::getDefaultDataSearchPath();
+    mx::DocumentPtr libraries = mx::createDocument();
+    mx::loadLibraries({ "libraries" }, searchPath, libraries);
+
+    mx::DocumentPtr doc = mx::createDocument();
+    doc->setDataLibrary(libraries);
+    mx::NodePtr blackbody = doc->addNode("blackbody", "blackbody", "color3");
+
+    mx::GenContext context(mx::GlslShaderGenerator::create());
+    context.registerSourceCodeSearchPath(searchPath);
+
+    const bool useOverride = GENERATE(false, true);
+    if (useOverride)
+    {
+        context.getOptions().xyzToWorkingSpace = mx::Matrix33(
+            1.0f, 0.2f, 0.0f,
+            0.0f, 1.0f, 0.3f,
+            0.4f, 0.0f, 1.0f);
+    }
+
+    mx::ShaderPtr shader = context.getShaderGenerator().generate("xyz_to_working_space", blackbody, context);
+    REQUIRE(shader);
+
+    const mx::ShaderStage& pixelStage = shader->getStage(mx::Stage::PIXEL);
+    const mx::VariableBlock& privateUniforms = pixelStage.getUniformBlock(mx::HW::PRIVATE_UNIFORMS);
+    const mx::ShaderPort* uniform = privateUniforms.find(mx::HW::T_XYZ_TO_WORKING_SPACE);
+
+    REQUIRE(uniform);
+    CHECK(uniform->getType() == mx::Type::MATRIX33);
+    CHECK(uniform->getVariable() == mx::HW::XYZ_TO_WORKING_SPACE);
+    REQUIRE(uniform->getValue());
+    REQUIRE(uniform->getValue()->isA<mx::Matrix33>());
+    CHECK(uniform->getValue()->asA<mx::Matrix33>() == context.getOptions().xyzToWorkingSpace);
+}
+
 TEST_CASE("GenShader: GLSL Light Shaders", "[genglsl]")
 {
     mx::DocumentPtr doc = mx::createDocument();
