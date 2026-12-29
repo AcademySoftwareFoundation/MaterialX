@@ -847,8 +847,10 @@ bool ValueElement::validate(string* message) const
         const string& unittype = getUnitType();
         if (!unittype.empty())
         {
+            // A unit type or unit that is not defined may be future content
+            // in a document with a later minor version.
             unitTypeDef = getDocument()->getUnitTypeDef(unittype);
-            validateRequire(unitTypeDef != nullptr, res, message, "Unit type definition does not exist in document");
+            validateRequire(unitTypeDef != nullptr || getDocument()->hasLaterMinorVersion(), res, message, "Unit type definition does not exist in document");
         }
     }
     if (hasUnit())
@@ -866,7 +868,7 @@ bool ValueElement::validate(string* message) const
                 }
             }
         }
-        validateRequire(foundUnit, res, message, "Unit definition does not exist in document");
+        validateRequire(foundUnit || getDocument()->hasLaterMinorVersion(), res, message, "Unit definition does not exist in document");
     }
     return TypedElement::validate(message) && res;
 }

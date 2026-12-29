@@ -37,6 +37,8 @@ def main():
     else:
         print("%s is not a valid MaterialX document in v%s" % (opts.inputFilename, mx.getVersionString()))
         print(message)
+    if doc.hasLaterMinorVersion():
+        print("Document version %s is later than MaterialX v%s, and may contain unsupported content" % (doc.getVersionString(), mx.getVersionString()))
 
     # Generate verbose output if requested.
     if opts.verbose:

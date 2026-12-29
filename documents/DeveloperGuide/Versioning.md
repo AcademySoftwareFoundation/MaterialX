@@ -29,10 +29,10 @@ Upgrading of MaterialX documents from earlier versions is handled at import time
 A MaterialX codebase is not expected to support documents from later versions, but the version of a document allows an application to distinguish future content from invalid content:
 
 - A document with the *same* major and minor version as the codebase contains no future content, so any element that is not recognized is reported as a data error.
-- A document with a later *minor* version is loaded without modification, and its elements that are not recognized are reported as potential future content rather than as data errors.
+- A document with a later *minor* version is loaded without modification, and its elements that are not recognized are treated as potential future content rather than as data errors.
 - A document with a later *major* version is reported as unsupported, as the meaning of its syntax is allowed to differ from that of the codebase.
 
-A document with a later minor version retains the meaning of all syntax that the codebase understands, but a minor release is allowed to change the definitions of existing nodes as well as adding new ones.  The later version of the document is therefore not a validation error, but it is always reported, whether or not any unrecognized elements are found, so that an application can advise its user that a later version of MaterialX may be required.
+A document with a later minor version retains the meaning of all syntax that the codebase understands, but a minor release is allowed to change the definitions of existing nodes as well as adding new ones.  The later version of the document is therefore not a validation error, but it can be detected with the `Document::hasLaterMinorVersion()` method, so that an application can advise its user that a later version of MaterialX may be required.
 
 ## Document Syntax Changes
 

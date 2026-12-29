@@ -1412,6 +1412,13 @@ void Viewer::loadDocument(const mx::FilePath& filename, mx::DocumentPtr librarie
             std::cerr << message;
         }
 
+        // Advise the user if the document is from a later minor version.
+        if (doc->hasLaterMinorVersion())
+        {
+            std::cerr << "*** Document version " << doc->getVersionString() << " is later than MaterialX " << mx::getVersionString()
+                      << ", and may contain unsupported content ***" << std::endl;
+        }
+
         // If requested, add implicit inputs to top-level nodes.
         if (_showAllInputs)
         {

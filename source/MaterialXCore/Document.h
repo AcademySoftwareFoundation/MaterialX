@@ -624,6 +624,10 @@ class MX_CORE_API Document : public GraphElement
     /// the library version.
     void upgradeVersion();
 
+    /// Return true if this document has a later minor version than the
+    /// library, within the same major version.
+    bool hasLaterMinorVersion() const;
+
     /// @}
     /// @name Color Management System
     /// @{

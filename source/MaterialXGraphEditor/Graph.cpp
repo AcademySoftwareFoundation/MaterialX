@@ -358,6 +358,13 @@ mx::DocumentPtr Graph::loadDocument(const mx::FilePath& filename)
                 std::cerr << message << std::endl;
             }
 
+            // Advise the user if the document is from a later minor version.
+            if (doc->hasLaterMinorVersion())
+            {
+                std::cerr << "*** Document version " << doc->getVersionString() << " is later than MaterialX " << mx::getVersionString()
+                          << ", and may contain unsupported content ***" << std::endl;
+            }
+
             // Cache the currently loaded file
             _materialFilename = filename;
         }
