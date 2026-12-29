@@ -66,6 +66,25 @@ bool TinyObjLoader::load(const FilePath& filePath, MeshList& meshList)
         return false;
     }
 
+    // Validate face indices against the attribute arrays before reading them.
+    const size_t vertexCount = attrib.vertices.size() / MeshStream::STRIDE_3D;
+    const size_t normalCount = attrib.normals.size() / MeshStream::STRIDE_3D;
+    const size_t texcoordCount = attrib.texcoords.size() / MeshStream::STRIDE_2D;
+    for (const tinyobj::shape_t& shape : shapes)
+    {
+        for (const tinyobj::index_t& indexObj : shape.mesh.indices)
+        {
+            if (indexObj.vertex_index < 0 ||
+                (size_t) indexObj.vertex_index >= vertexCount ||
+                (indexObj.normal_index >= 0 && (size_t) indexObj.normal_index >= normalCount) ||
+                (indexObj.texcoord_index >= 0 && (size_t) indexObj.texcoord_index >= texcoordCount))
+            {
+                std::cerr << "Invalid face index in OBJ file: " << filePath.asString() << std::endl;
+                return false;
+            }
+        }
+    }
+
     MeshPtr mesh = Mesh::create(filePath);
     meshList.push_back(mesh);
     mesh->setSourceUri(filePath);

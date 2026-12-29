@@ -149,6 +149,37 @@ TEST_CASE("Render: Geometry Handler Load", "[rendercore]")
     geomHandlerLog.close();
 }
 
+TEST_CASE("Render: TinyOBJ Face Index Validation", "[rendercore]")
+{
+    const std::string header =
+        "v 0 0 0\nv 1 0 0\nv 0 1 0\n"
+        "vn 0 0 1\n"
+        "vt 0 0\nvt 1 0\nvt 0 1\n";
+    const std::vector<std::pair<std::string, bool>> cases =
+    {
+        { "f 1/1/1 2/2/1 3/3/1\n", true },     // valid
+        { "f 1 2 4\n", false },                // vertex index past the end
+        { "f 1 2 300000000\n", false },        // large vertex index
+        { "f 1/1/1 2/2/2 3/3/1\n", false },    // normal index past the end
+        { "f 1/1/1 2/4/1 3/3/1\n", false },    // texcoord index past the end
+    };
+
+    mx::TinyObjLoaderPtr loader = mx::TinyObjLoader::create();
+    const mx::FilePath filePath("tinyobj_face_index_test.obj");
+    for (const auto& testCase : cases)
+    {
+        {
+            std::ofstream file(filePath.asString());
+            file << header << testCase.first;
+        }
+        mx::MeshList meshList;
+        bool loaded = loader->load(filePath, meshList);
+        CHECK(loaded == testCase.second);
+        CHECK(meshList.empty() == !testCase.second);
+    }
+    std::remove(filePath.asString().c_str());
+}
+
 struct ImageHandlerTestOptions
 {
     mx::ImageHandlerPtr imageHandler;
