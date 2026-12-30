@@ -283,7 +283,7 @@ bool CgltfLoader::load(const FilePath& filePath, MeshList& meshList)
                     cgltf_size floatCount = cgltf_accessor_unpack_floats(accessor, NULL, 0);
                     std::vector<float> attributeData;
                     attributeData.resize(floatCount);
-                    floatCount = cgltf_accessor_unpack_floats(accessor, &attributeData[0], floatCount);
+                    floatCount = cgltf_accessor_unpack_floats(accessor, attributeData.data(), floatCount);
 
                     cgltf_size vectorSize = cgltf_num_components(accessor->type);
                     size_t desiredVectorSize = 3;
