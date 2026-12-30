@@ -42,9 +42,11 @@ Mesh::Mesh(const string& name) :
 
 MeshStreamPtr Mesh::generateNormals(MeshStreamPtr positionStream)
 {
+    size_t vertexCount = positionStream->getSize();
+
     // Create the normal stream.
     MeshStreamPtr normalStream = MeshStream::create("i_" + MeshStream::NORMAL_ATTRIBUTE, MeshStream::NORMAL_ATTRIBUTE, 0);
-    normalStream->resize(positionStream->getSize());
+    normalStream->resize(vertexCount);
 
     // Iterate through partitions.
     for (size_t i = 0; i < getPartitionCount(); i++)
@@ -57,6 +59,12 @@ MeshStreamPtr Mesh::generateNormals(MeshStreamPtr positionStream)
             uint32_t i0 = part->getIndices()[faceIndex * FACE_VERTEX_COUNT + 0];
             uint32_t i1 = part->getIndices()[faceIndex * FACE_VERTEX_COUNT + 1];
             uint32_t i2 = part->getIndices()[faceIndex * FACE_VERTEX_COUNT + 2];
+
+            // Skip faces that reference vertices outside the mesh streams.
+            if (i0 >= vertexCount || i1 >= vertexCount || i2 >= vertexCount)
+            {
+                continue;
+            }
 
             const Vector3& p0 = positionStream->getElement<Vector3>(i0);
             const Vector3& p1 = positionStream->getElement<Vector3>(i1);
@@ -113,6 +121,12 @@ MeshStreamPtr Mesh::generateTangents(MeshStreamPtr positionStream, MeshStreamPtr
             uint32_t i0 = part->getIndices()[faceIndex * FACE_VERTEX_COUNT + 0];
             uint32_t i1 = part->getIndices()[faceIndex * FACE_VERTEX_COUNT + 1];
             uint32_t i2 = part->getIndices()[faceIndex * FACE_VERTEX_COUNT + 2];
+
+            // Skip faces that reference vertices outside the mesh streams.
+            if (i0 >= vertexCount || i1 >= vertexCount || i2 >= vertexCount)
+            {
+                continue;
+            }
 
             const Vector3& p0 = positionStream->getElement<Vector3>(i0);
             const Vector3& p1 = positionStream->getElement<Vector3>(i1);
@@ -224,6 +238,8 @@ void Mesh::splitByUdims()
         return;
     }
 
+    size_t texcoordCount = texcoords->getSize();
+
     std::map<uint32_t, MeshPartitionPtr> udimMap;
     for (size_t p = 0; p < getPartitionCount(); p++)
     {
@@ -233,6 +249,13 @@ void Mesh::splitByUdims()
             uint32_t i0 = part->getIndices()[f * FACE_VERTEX_COUNT + 0];
             uint32_t i1 = part->getIndices()[f * FACE_VERTEX_COUNT + 1];
             uint32_t i2 = part->getIndices()[f * FACE_VERTEX_COUNT + 2];
+
+            // Leave the mesh unpartitioned if a face references texture
+            // coordinates outside the stream.
+            if (i0 >= texcoordCount || i1 >= texcoordCount || i2 >= texcoordCount)
+            {
+                return;
+            }
 
             const Vector2& uv0 = texcoords->getElement<Vector2>(i0);
             uint32_t udimU = (uint32_t) uv0[0];
